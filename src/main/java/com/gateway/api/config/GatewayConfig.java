@@ -36,14 +36,14 @@ public class GatewayConfig {
           .route("aggregated-info", r -> r.path("/aggregated-info")
               .filters(f -> f.filter(aggregationFilter))
               .uri("no://op"))
-          .route("circulacion-service", r -> r.path("/circulacion/**")
-              .uri("lb://circulacion-service"))
-          .route("catalogo-service", r -> r.path("/catalogo/**")
-              .uri("lb://catalogo-service"))
-          .route("usuario-service", r -> r.path("/usuarios/**")
-              .uri("lb://usuario-service"))
-          .route("notificacion-service", r -> r.path("/notificaciones/**")
-              .uri("lb://notificacion-service"))
+          .route("miembros-service", r -> r.path("/miembros/**")
+              .uri("lb://miembros-service"))
+          .route("equipos-service", r -> r.path("/equipos/**")
+              .uri("lb://equipos-service"))
+          .route("entrenadores-service", r -> r.path("/entrenadores/**")
+              .uri("lb://entrenadores-service"))
+          .route("clases-service", r -> r.path("/clases/**")
+              .uri("lb://clases-service"))
           .build();
   }
 

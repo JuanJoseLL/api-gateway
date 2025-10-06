@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: 8089
 
 spring:
   application:
@@ -8,7 +8,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://localhost:8080/auth/realms/biblioteca
+          issuer-uri: http://localhost:8080/realms/gimnasio
   cloud: 
     gateway: 
       discovery:
@@ -16,22 +16,22 @@ spring:
           enabled: true
           lower-case-service-id: true
       routes: 
-        - id: circulacion-service 
-          uri: lb://circulacion-service
+        - id: miembros-service
+          uri: lb://miembros-service
           predicates: 
-            - Path=/circulacion/** 
-        - id: catalogo-service 
-          uri: lb://catalogo-service
+            - Path=/miembros/**
+        - id: equipos-service
+          uri: lb://equipos-service
           predicates: 
-            - Path=/catalogo/** 
-        - id: usuario-service 
-          uri: lb://usuario-service
+            - Path=/equipos/**
+        - id: entrenadores-service
+          uri: lb://entrenadores-service
           predicates: 
-            - Path=/usuarios/** 
-        - id: notificacion-service 
-          uri: lb://notificacion-service
+            - Path=/entrenadores/**
+        - id: clases-service
+          uri: lb://clases-service
           predicates: 
-            - Path=/notificaciones/**
+            - Path=/clases/**
 
 eureka:
   client:
@@ -40,4 +40,4 @@ eureka:
     register-with-eureka: true
     fetch-registry: true
   instance:
-    prefer-ip-address: true 
+    prefer-ip-address: true

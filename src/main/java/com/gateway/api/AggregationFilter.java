@@ -21,28 +21,34 @@ public class AggregationFilter implements GatewayFilter {
     private WebClient.Builder webClientBuilder; 
  
     @Override 
-    public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) { 
+    public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         if (exchange.getRequest().getPath().value().equals("/aggregated-info")) { 
             return aggregateResponses(exchange); 
         } 
         return chain.filter(exchange); 
     } 
  
-    private Mono<Void> aggregateResponses(ServerWebExchange exchange) { 
-        Mono<String> catalogoInfo = webClientBuilder.build().get() 
-            .uri("http://catalogo-service/catalogo/info") 
-            .retrieve() 
+    private Mono<Void> aggregateResponses(ServerWebExchange exchange) {
+        String authHeader = exchange.getRequest().getHeaders().getFirst("Authorization");
+
+        WebClient webClient = webClientBuilder.build();
+
+        Mono<String> clasesInfo = webClientBuilder.build().get()
+            .uri("http://clases-service/clases")
+                .headers(headers -> headers.set("Authorization", authHeader))
+                .retrieve()
+            .bodyToMono(String.class);
+ 
+        Mono<String> entrenadoresInfo = webClientBuilder.build().get()
+            .uri("http://entrenadores-service/entrenadores")
+                .headers(headers -> headers.set("Authorization", authHeader))
+                .retrieve()
             .bodyToMono(String.class); 
  
-        Mono<String> circulacionInfo = webClientBuilder.build().get() 
-            .uri("http://circulacion-service/circulacion/info") 
-            .retrieve() 
-            .bodyToMono(String.class); 
- 
-        return Mono.zip(catalogoInfo, circulacionInfo, (catalogo, circulacion) -> { 
+        return Mono.zip(clasesInfo, entrenadoresInfo, (clases, entrenadores) -> {
                 Map<String, String> result = new HashMap<>(); 
-                result.put("catalogo", catalogo); 
-                result.put("circulacion", circulacion); 
+                result.put("clases", clases);
+                result.put("entrenadores", entrenadores);
                 return result; 
             }) 
             .flatMap(result -> {
