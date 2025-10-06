@@ -1,0 +1,43 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/auth/realms/biblioteca
+  cloud: 
+    gateway: 
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes: 
+        - id: circulacion-service 
+          uri: lb://circulacion-service
+          predicates: 
+            - Path=/circulacion/** 
+        - id: catalogo-service 
+          uri: lb://catalogo-service
+          predicates: 
+            - Path=/catalogo/** 
+        - id: usuario-service 
+          uri: lb://usuario-service
+          predicates: 
+            - Path=/usuarios/** 
+        - id: notificacion-service 
+          uri: lb://notificacion-service
+          predicates: 
+            - Path=/notificaciones/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true 
